@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ROULETTE // STEAM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #06070c;
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #f4f6fb;
+    --muted: #8b95ad;
+
+    --accent: #a855f7;
+    --accent-2: #f59e0b;
+    --accent-rgb: 168, 85, 247;
+    --accent2-rgb: 245, 158, 11;
+    --gold: #fbbf24;
+
+    /* Deben coincidir con las constantes en JS */
+    --card-w: 168px;
+    --card-h: 252px;
+    --card-gap: 14px;
+  }
+
+  body[data-mode="sin_historia"] {
+    --accent: #00e5ff;
+    --accent-2: #22c55e;
+    --accent-rgb: 0, 229, 255;
+    --accent2-rgb: 34, 197, 94;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  body {
+    font-family: "Outfit", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .bg-fx {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(60% 50% at 18% 12%, rgba(var(--accent-rgb), 0.20), transparent 65%),
+      radial-gradient(50% 45% at 85% 88%, rgba(var(--accent2-rgb), 0.14), transparent 65%),
+      linear-gradient(180deg, #07080f 0%, #05060b 100%);
+    transition: background 0.6s ease;
+  }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 35%, transparent 100%);
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 80;
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    height: 66px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    background: rgba(6, 7, 12, 0.65);
+    backdrop-filter: blur(14px);
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: "Chakra Petch", sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    font-size: 19px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.55);
+    color: #05060b;
+    font-size: 17px;
+    transition: all 0.45s ease;
+  }
+
+  .brand span.sub {
+    color: var(--accent);
+    transition: color 0.45s ease;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon-btn, .pill-btn {
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    height: 38px;
+    border-radius: 11px;
+    cursor: pointer;
+    font-family: "Outfit", sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .icon-btn {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .icon-btn:hover, .pill-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(var(--accent-rgb), 0.55);
+    transform: translateY(-1px);
+  }
+
+  .pill-btn .badge {
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .pill-btn .badge.pulse {
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+    animation: pulseBadge 1.7s infinite;
+  }
+
+  @keyframes pulseBadge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+
+  main {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 16px 24px 24px;
+  }
+
+  main.shake {
+    animation: microShake 0.42s cubic-bezier(.36,.07,.19,.97);
+  }
+
+  @keyframes microShake {
+    10%, 90% { transform: translate3d(-2px, 1px, 0); }
+    20%, 80% { transform: translate3d(3px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+    40%, 60% { transform: translate3d(4px, -1px, 0); }
+  }
+
+  .mode-switch {
+    display: flex;
+    gap: 14px;
+    padding: 6px;
+    border-radius: 18px;
+    background: rgba(12, 14, 22, 0.72);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+
+  .mode-tab {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 13px;
+    padding: 11px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: "Chakra Petch", sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.28s ease;
+  }
+
+  .mode-tab .count {
+    font-family: "Outfit", sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    color: var(--muted);
+  }
+
+  .mode-tab.active[data-mode="historia"] {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(168,85,247,0.34), rgba(245,158,11,0.22));
+    border-color: rgba(168,85,247,0.75);
+    box-shadow: 0 0 28px rgba(168,85,247,0.32), inset 0 1px 0 rgba(255,255,255,0.18);
+  }
+  .mode-tab.active[data-mode="historia"] .count {
+    background: rgba(245,158,11,0.24);
+    color: #fde68a;
+  }
+
+  .mode-tab.active[data-mode="sin_historia"] {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(0,229,255,0.28), rgba(34,197,94,0.2));
+    border-color: rgba(0,229,255,0.72);
+    box-shadow: 0 0 28px rgba(0,229,255,0.28), inset 0 1px 0 rgba(255,255,255,0.18);
+  }
+  .mode-tab.active[data-mode="sin_historia"] .count {
+    background: rgba(0,229,255,0.22);
+    color: #a5f3fc;
+  }
+
+  .mode-tab:not(.active):hover {
+    color: var(--text);
+    background: rgba(255,255,255,0.04);
+  }
+
+  .roulette-shell {
+    width: 100%;
+    max-width: 1120px;
+    position: relative;
+    padding: 18px 0;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(16, 19, 30, 0.92), rgba(9, 11, 18, 0.95));
+    border: 1px solid rgba(var(--accent-rgb), 0.32);
+    box-shadow:
+      0 26px 80px rgba(0, 0, 0, 0.72),
+      0 0 55px rgba(var(--accent-rgb), 0.14),
+      inset 0 1px 0 rgba(255,255,255,0.09);
+    transition: border-color 0.45s ease, box-shadow 0.45s ease;
+  }
+
+  .roulette-shell::before,
+  .roulette-shell::after {
+    content: "";
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.8), var(--accent-2), rgba(var(--accent-rgb), 0.8), transparent);
+    pointer-events: none;
+  }
+  .roulette-shell::before { top: 0; }
+  .roulette-shell::after { bottom: 0; }
+
+  .roulette-viewport {
+    position: relative;
+    width: 100%;
+    height: calc(var(--card-h) + 28px);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .edge-fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 160px;
+    z-index: 12;
+    pointer-events: none;
+  }
+  .edge-fade.left {
+    left: 0;
+    background: linear-gradient(90deg, #090b12 10%, rgba(9,11,18,0) 100%);
+  }
+  .edge-fade.right {
+    right: 0;
+    background: linear-gradient(270deg, #090b12 10%, rgba(9,11,18,0) 100%);
+  }
+
+  .needle {
+    position: absolute;
+    left: 50%;
+    top: -10px;
+    bottom: -10px;
+    width: 3px;
+    transform: translateX(-50%);
+    z-index: 20;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--gold) 0%, rgba(255,255,255,0.95) 50%, var(--gold) 100%);
+    box-shadow: 0 0 18px var(--gold), 0 0 38px rgba(251, 191, 36, 0.65);
+    transition: box-shadow 0.08s ease;
+  }
+
+  .needle::before,
+  .needle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 11px solid transparent;
+    border-right: 11px solid transparent;
+    filter: drop-shadow(0 0 10px var(--gold));
+  }
+  .needle::before {
+    top: -4px;
+    border-top: 15px solid var(--gold);
+  }
+  .needle::after {
+    bottom: -4px;
+    border-bottom: 15px solid var(--gold);
+  }
+
+  .needle.tick-flash {
+    box-shadow: 0 0 28px #fff, 0 0 54px var(--gold);
+  }
+
+  .track {
+    display: flex;
+    align-items: center;
+    gap: var(--card-gap);
+    will-change: transform;
+    padding: 0;
+    margin: 0;
+  }
+
+  .card {
+    flex: 0 0 var(--card-w);
+    width: var(--card-w);
+    height: var(--card-h);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    background: #101320;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: var(--strip-color, var(--accent));
+    box-shadow: 0 0 14px var(--strip-color, var(--accent));
+  }
+
+  .card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .card-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px 12px;
+    background: var(--fallback-bg, linear-gradient(155deg, #271546, #0d1221));
+    position: relative;
+  }
+
+  .card-fallback .glyph {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-family: "Chakra Petch", sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 12px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow: 0 0 18px rgba(0,0,0,0.4);
+  }
+
+  .card-fallback .ftitle {
+    font-family: "Chakra Petch", sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.25;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .hero-card .card-fallback .glyph {
+    width: 72px;
+    height: 72px;
+    font-size: 30px;
+    border-radius: 18px;
+    margin-bottom: 18px;
+  }
+  .hero-card .card-fallback .ftitle {
+    font-size: 21px;
+    padding: 0 10px;
+  }
+
+  .card-overlay {
+    position: absolute;
+    inset: auto 0 4px 0;
+    padding: 28px 10px 8px;
+    background: linear-gradient(180deg, transparent, rgba(5,6,11,0.94));
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .card-name {
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  }
+
+  .card-src {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+  }
+
+  .card.winner-locked {
+    border-color: var(--gold);
+    transform: scale(1.06);
+    z-index: 8;
+    box-shadow: 0 0 38px rgba(251, 191, 36, 0.72), 0 0 70px rgba(var(--accent-rgb), 0.55);
+  }
+
+  .card.winner-locked::after {
+    background: var(--gold);
+    box-shadow: 0 0 20px var(--gold);
+  }
+
+  .empty-state {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    padding: 20px;
+    background: rgba(9, 11, 18, 0.88);
+    backdrop-filter: blur(8px);
+  }
+
+  .empty-state.show { display: flex; }
+  .empty-state h3 {
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 22px;
+  }
+  .empty-state p {
+    color: var(--muted);
+    max-width: 460px;
+    font-size: 14.5px;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .spin-btn {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    cursor: pointer;
+    padding: 16px 52px;
+    border-radius: 16px;
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #07080f;
+    background: linear-gradient(125deg, var(--accent) 0%, #ffffff 50%, var(--accent-2) 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 12px 38px rgba(var(--accent-rgb), 0.45), 0 0 0 1px rgba(255,255,255,0.28) inset;
+    transition: transform 0.16s ease, box-shadow 0.25s ease, filter 0.2s ease, opacity 0.2s ease;
+  }
+
+  .spin-btn::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 42%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    transform: rotate(22deg);
+    animation: sheen 3.2s infinite;
+  }
+
+  @keyframes sheen {
+    0% { left: -60%; }
+    45%, 100% { left: 130%; }
+  }
+
+  .spin-btn:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.025);
+    box-shadow: 0 16px 48px rgba(var(--accent-rgb), 0.65), 0 0 28px rgba(var(--accent2-rgb), 0.4);
+  }
+
+  .spin-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.985);
+  }
+
+  .spin-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+  }
+
+  .turbo-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    height: 55px;
+    border-radius: 15px;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .turbo-toggle.active {
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.7);
+    background: rgba(251, 191, 36, 0.14);
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);
+  }
+
+  .ticker-status {
+    min-height: 20px;
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 13.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .spotlight {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .spotlight.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .spotlight-bg {
+    position: absolute;
+    inset: -30px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(42px) brightness(0.32) saturate(1.4);
+    transform: scale(1.08);
+  }
+
+  .spotlight-scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(6,7,12,0.35), rgba(6,7,12,0.92) 78%);
+  }
+
+  .spotlight-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 52px;
+    max-width: 920px;
+    padding: 28px 36px;
+    transform: translateY(24px) scale(0.92);
+    transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .spotlight.show .spotlight-content {
+    transform: translateY(0) scale(1);
+  }
+
+  .hero-card-wrap {
+    perspective: 1100px;
+  }
+
+  .hero-card {
+    width: 278px;
+    height: 417px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid var(--gold);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.8), 0 0 60px rgba(251,191,36,0.38);
+    transform-style: preserve-3d;
+    transition: transform 0.12s ease-out;
+  }
+
+  .hero-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.28), transparent 60%);
+    opacity: 0;
+    mix-blend-mode: overlay;
+    transition: opacity 0.2s ease;
+  }
+
+  .spotlight-info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 480px;
+  }
+
+  .win-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .win-badge {
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: rgba(251,191,36,0.18);
+    color: #fde68a;
+    border: 1px solid rgba(251,191,36,0.5);
+  }
+  .win-badge.src {
+    background: rgba(255,255,255,0.08);
+    color: #e2e8f0;
+    border-color: rgba(255,255,255,0.18);
+  }
+
+  .win-title {
+    font-family: "Chakra Petch", sans-serif;
+    font-size: clamp(32px, 4.4vw, 50px);
+    line-height: 1.06;
+    font-weight: 700;
+    text-shadow: 0 6px 32px rgba(0,0,0,0.85);
+  }
+
+  .play-btn {
+    margin-top: 8px;
+    border: none;
+    cursor: pointer;
+    padding: 17px 34px;
+    border-radius: 14px;
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #07080f;
+    background: linear-gradient(125deg, #fde047, #f59e0b);
+    box-shadow: 0 14px 40px rgba(245, 158, 11, 0.45);
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+    width: fit-content;
+  }
+
+  .play-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 18px 52px rgba(245, 158, 11, 0.7);
+  }
+
+  .win-secondary {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .close-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-top: 2px;
+  }
+  .close-opt input {
+    accent-color: var(--accent);
+    width: 15px;
+    height: 15px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(4, 5, 10, 0.78);
+    backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+  }
+
+  .modal-backdrop.show { display: flex; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 920px;
+    max-height: 84vh;
+    border-radius: 22px;
+    background: #0d101b;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 32px 90px rgba(0,0,0,0.85);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .modal-head h2 {
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .modal-toolbar {
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,0.015);
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ftab {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .ftab.active {
+    background: rgba(var(--accent-rgb), 0.22);
+    border-color: rgba(var(--accent-rgb), 0.65);
+    color: #fff;
+  }
+
+  .search-input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 13px;
+    width: 220px;
+    outline: none;
+    font-family: "Outfit", sans-serif;
+  }
+  .search-input:focus {
+    border-color: rgba(var(--accent-rgb), 0.7);
+  }
+
+  .games-list {
+    padding: 12px 22px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .game-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .game-row:hover {
+    background: rgba(255,255,255,0.055);
+  }
+
+  .thumb {
+    width: 36px;
+    height: 52px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #171b2d;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .game-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .game-meta .name {
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .game-meta .src {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .row-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tag-btn {
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .tag-btn.historia:hover, .tag-btn.historia.selected {
+    background: rgba(168,85,247,0.34);
+    border-color: #a855f7;
+    color: #fff;
+  }
+  .tag-btn.sin_historia:hover, .tag-btn.sin_historia.selected {
+    background: rgba(0,229,255,0.28);
+    border-color: #00e5ff;
+    color: #fff;
+  }
+  .tag-btn.ignorar:hover, .tag-btn.ignorar.selected {
+    background: rgba(239,68,68,0.28);
+    border-color: #ef4444;
+    color: #fecaca;
+  }
+
+  .modal-foot {
+    padding: 10px 22px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body data-mode="historia">
+  <div class="bg-fx"></div>
+  <div class="bg-grid"></div>
+  <canvas id="fxCanvas"></canvas>
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">◈</div>
+      <div>ROULETTE <span class="sub">// STEAM</span></div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn" id="btnClassify">
+        Clasificar juegos
+        <span class="badge" id="unclassBadge">0</span>
+      </button>
+      <button class="icon-btn" id="btnRefresh" title="Reescanear Steam">↻</button>
+      <button class="icon-btn" id="btnMute" title="Sonido">🔊</button>
+    </div>
+  </header>
+
+  <main id="mainStage">
+    <div class="mode-switch">
+      <button class="mode-tab active" data-mode="historia" id="tabHistoria">
+        Historia <span class="count" id="countHistoria">0</span>
+      </button>
+      <button class="mode-tab" data-mode="sin_historia" id="tabSinHistoria">
+        Sin historia <span class="count" id="countSinHistoria">0</span>
+      </button>
+    </div>
+
+    <div class="roulette-shell">
+      <div class="roulette-viewport" id="viewport">
+        <div class="edge-fade left"></div>
+        <div class="edge-fade right"></div>
+        <div class="needle" id="needle"></div>
+        <div class="track" id="track"></div>
+        <div class="empty-state" id="emptyState">
+          <h3 id="emptyTitle">Aún no hay juegos aquí</h3>
+          <p id="emptyDesc">Abre "Clasificar juegos" y etiqueta tus títulos en un clic para llenar la ruleta.</p>
+          <button class="pill-btn" id="emptyOpenClassify" style="margin-top:6px;">Abrir clasificación</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <button class="spin-btn" id="btnSpin">Girar ruleta</button>
+      <button class="turbo-toggle" id="btnTurbo" title="Giro rápido">⚡ Turbo</button>
+    </div>
+    <div class="ticker-status" id="tickerStatus">Elige una categoría o presiona Espacio para girar</div>
+  </main>
+
+  <div class="spotlight" id="spotlight">
+    <div class="spotlight-bg" id="spotBg"></div>
+    <div class="spotlight-scrim"></div>
+    <div class="spotlight-content">
+      <div class="hero-card-wrap">
+        <div class="hero-card" id="heroCard">
+          <div id="heroMedia" style="width:100%;height:100%;"></div>
+          <div class="hero-glare" id="heroGlare"></div>
+        </div>
+      </div>
+      <div class="spotlight-info">
+        <div class="win-badges">
+          <span class="win-badge" id="winCatBadge">HISTORIA</span>
+          <span class="win-badge src" id="winSrcBadge">STEAM</span>
+        </div>
+        <h1 class="win-title" id="winTitle">Nombre del juego</h1>
+        <button class="play-btn" id="btnPlayNow">▶ Jugar ahora</button>
+        <div class="win-secondary">
+          <button class="pill-btn" id="btnSpinAgain">↻ Volver a girar</button>
+          <button class="pill-btn" id="btnCloseSpot">Cerrar</button>
+        </div>
+        <label class="close-opt">
+          <input type="checkbox" id="chkCloseAfter" checked />
+          Cerrar lanzador al abrir el juego
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="classifyModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Clasificar biblioteca</h2>
+        <button class="icon-btn" id="btnCloseModal">✕</button>
+      </div>
+      <div class="modal-toolbar">
+        <div class="filter-tabs" id="filterTabs">
+          <button class="ftab active" data-filter="unclassified" id="ftabUnclass">Sin clasificar (0)</button>
+          <button class="ftab" data-filter="historia" id="ftabHistoria">Historia (0)</button>
+          <button class="ftab" data-filter="sin_historia" id="ftabSinHistoria">Sin historia (0)</button>
+          <button class="ftab" data-filter="ignorar" id="ftabIgnorar">Ignorados (0)</button>
+        </div>
+        <input class="search-input" id="searchInput" type="text" placeholder="Buscar juego..." />
+      </div>
+      <div class="games-list" id="gamesList"></div>
+      <div class="modal-foot">
+        <span id="steamPathLabel">Cargando Steam...</span>
+        <button class="pill-btn" id="btnOpenCovers" style="height:30px;font-size:12px;">📁 Carpeta covers/</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const CARD_W = 168;
+  const GAP = 14;
+  const STEP = CARD_W + GAP;
+  const START_INDEX = 5;
+  const WIN_INDEX = 52;
+  const TOTAL_CARDS = 60;
+
+  let games = [];
+  let categories = {};
+  let steamFound = true;
+  let currentMode = "historia";
+  let currentFilter = "unclassified";
+  let isSpinning = false;
+  let turboMode = false;
+  let muted = false;
+  let cacheVer = 1;
+  let lastWinner = null;
+  let audioCtx = null;
+
+  const el = (id) => document.getElementById(id);
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function hashString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+  }
+
+  function getFallbackGradient(name) {
+    const h1 = hashString(name) % 360;
+    const h2 = (h1 + 52) % 360;
+    return `linear-gradient(155deg, hsl(${h1}, 62%, 28%) 0%, hsl(${h2}, 58%, 12%) 100%)`;
+  }
+
+  function getStripColor(game, isWinnerSlot = false) {
+    if (isWinnerSlot) return "#fbbf24";
+    const palettes = currentMode === "historia"
+      ? ["#a855f7", "#c084fc", "#ec4899", "#f59e0b", "#6366f1"]
+      : ["#00e5ff", "#22c55e", "#3b82f6", "#14b8a6", "#38bdf8"];
+    return palettes[hashString(game.name) % palettes.length];
+  }
+
+  function coverUrl(gameId) {
+    return `/cover/${encodeURIComponent(gameId)}?v=${cacheVer}`;
+  }
+
+  function buildInitials(name) {
+    const words = name.replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return "?";
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+
+  // Síntesis de ticks y fanfarria en tiempo real (no requiere MP3 externos)
+  function ensureAudio() {
+    if (muted) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTick(progress) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(980 - progress * 340, now);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.032);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.04);
+  }
+
+  function playStartWhoosh() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(280, now + 0.22);
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.26);
+  }
+
+  function playReveal() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const freqs = [261.63, 329.63, 392.0, 523.25, 659.25];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = idx < 2 ? "sawtooth" : "triangle";
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1800, now);
+      osc.frequency.setValueAtTime(f, now + idx * 0.035);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.035);
+      gain.gain.linearRampToValueAtTime(0.065, now + idx * 0.035 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.035);
+      osc.stop(now + 1.2);
+    });
+  }
+
+  // Partículas al revelar ganador
+  const fxCanvas = el("fxCanvas");
+  const fxCtx = fxCanvas.getContext("2d");
+  let particles = [];
+  let fxRunning = false;
+
+  function resizeFx() {
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", () => {
+    resizeFx();
+    if (!isSpinning && el("track").children.length > 0) {
+      recenterTrack(START_INDEX);
+    }
+  });
+  resizeFx();
+
+  function spawnBurst(cx, cy) {
+    const colors = currentMode === "historia"
+      ? ["#fbbf24", "#a855f7", "#f472b6", "#ffffff", "#fde047"]
+      : ["#00e5ff", "#fbbf24", "#22c55e", "#ffffff", "#67e8f9"];
+
+    for (let i = 0; i < 90; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 12;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3.5,
+        size: 3 + Math.random() * 5,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.014,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      });
+    }
+    if (!fxRunning) runFx();
+  }
+
+  function runFx() {
+    fxRunning = true;
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    particles = particles.filter((p) => p.life > 0);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.22;
+      p.vx *= 0.985;
+      p.life -= p.decay;
+      fxCtx.globalAlpha = Math.max(0, p.life);
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
+    if (particles.length) {
+      requestAnimationFrame(runFx);
+    } else {
+      fxRunning = false;
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    }
+  }
+
+  function createFallbackMarkup(game) {
+    const safeName = escapeHtml(game.name);
+    const initials = escapeHtml(buildInitials(game.name));
+    const grad = getFallbackGradient(game.name);
+    return `
+      <div class="card-fallback" style="--fallback-bg:${grad}">
+        <div class="glyph">${initials}</div>
+        <div class="ftitle">${safeName}</div>
+      </div>`;
+  }
+
+  function createCardElement(game, isWinnerVisual = false) {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.style.setProperty("--strip-color", getStripColor(game, isWinnerVisual));
+
+    const safeName = escapeHtml(game.name);
+    const srcLabel = game.source === "steam" ? "STEAM" : "NO-STEAM";
+
+    const img = document.createElement("img");
+    img.src = coverUrl(game.id);
+    img.alt = game.name;
+    img.loading = "eager";
+    img.onerror = () => {
+      img.remove();
+      div.insertAdjacentHTML("afterbegin", createFallbackMarkup(game));
+      const ov = div.querySelector(".card-overlay");
+      if (ov) ov.style.display = "none";
+    };
+
+    const overlay = document.createElement("div");
+    overlay.className = "card-overlay";
+    overlay.innerHTML = `<div class="card-name">${safeName}</div><div class="card-src">${srcLabel}</div>`;
+
+    div.appendChild(img);
+    div.appendChild(overlay);
+    return div;
+  }
+
+  function gamesInCategory(cat) {
+    if (cat === "unclassified") {
+      return games.filter((g) => !categories[g.id]);
+    }
+    return games.filter((g) => categories[g.id] === cat);
+  }
+
+  function recenterTrack(cardIndex) {
+    const vpWidth = el("viewport").getBoundingClientRect().width || 1000;
+    const x = vpWidth / 2 - (cardIndex * STEP + CARD_W / 2);
+    el("track").style.transform = `translate3d(${x}px, 0, 0)`;
+  }
+
+  function updateCountsAndIdle() {
+    const cHist = gamesInCategory("historia").length;
+    const cNoHist = gamesInCategory("sin_historia").length;
+    const cIgn = gamesInCategory("ignorar").length;
+    const cUnclass = gamesInCategory("unclassified").length;
+
+    el("countHistoria").textContent = cHist;
+    el("countSinHistoria").textContent = cNoHist;
+    el("ftabUnclass").textContent = `Sin clasificar (${cUnclass})`;
+    el("ftabHistoria").textContent = `Historia (${cHist})`;
+    el("ftabSinHistoria").textContent = `Sin historia (${cNoHist})`;
+    el("ftabIgnorar").textContent = `Ignorados (${cIgn})`;
+
+    const badge = el("unclassBadge");
+    badge.textContent = cUnclass;
+    badge.classList.toggle("pulse", cUnclass > 0);
+
+    const activeList = gamesInCategory(currentMode);
+    const empty = el("emptyState");
+    const spinBtn = el("btnSpin");
+
+    if (!steamFound) {
+      empty.classList.add("show");
+      spinBtn.disabled = true;
+      el("emptyTitle").textContent = "No se encontró Steam instalado";
+      el("emptyDesc").textContent = "Verifica que Steam esté instalado en este equipo y presiona el botón ↻ para reintentar.";
+      if (!isSpinning) el("track").innerHTML = "";
+      return;
+    }
+
+    if (!activeList.length) {
+      empty.classList.add("show");
+      spinBtn.disabled = true;
+      el("emptyTitle").textContent = currentMode === "historia"
+        ? "Aún no tienes juegos en Historia"
+        : "Aún no tienes juegos en Sin historia";
+      el("emptyDesc").textContent = "Abre \"Clasificar juegos\" y etiqueta tus títulos en un clic para llenar la ruleta.";
+      if (!isSpinning) el("track").innerHTML = "";
+    } else {
+      empty.classList.remove("show");
+      if (!isSpinning) {
+        spinBtn.disabled = false;
+        buildIdleStrip(activeList);
+      }
+    }
+  }
+
+  function buildIdleStrip(pool) {
+    const track = el("track");
+    track.innerHTML = "";
+    const count = 18;
+    let prevId = null;
+    for (let i = 0; i < count; i++) {
+      let pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1) {
+        let tries = 0;
+        while (pick.id === prevId && tries < 6) {
+          pick = pool[Math.floor(Math.random() * pool.length)];
+          tries++;
+        }
+      }
+      prevId = pick.id;
+      track.appendChild(createCardElement(pick, false));
+    }
+    recenterTrack(START_INDEX);
+  }
+
+  function spin() {
+    if (isSpinning) return;
+    const pool = gamesInCategory(currentMode);
+    if (!pool.length) return;
+
+    ensureAudio();
+    isSpinning = true;
+    el("btnSpin").disabled = true;
+    el("btnClassify").disabled = true;
+    el("spotlight").classList.remove("show");
+    el("tickerStatus").textContent = turboMode ? "Giro turbo..." : "Girando...";
+
+    const winner = pool[Math.floor(Math.random() * pool.length)];
+    lastWinner = winner;
+
+    const track = el("track");
+    track.innerHTML = "";
+    let prevId = null;
+    for (let i = 0; i < TOTAL_CARDS; i++) {
+      let pick;
+      if (i === WIN_INDEX) {
+        pick = winner;
+      } else {
+        pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1) {
+          let tries = 0;
+          while ((pick.id === prevId || (i === WIN_INDEX - 1 && pick.id === winner.id)) && tries < 8) {
+            pick = pool[Math.floor(Math.random() * pool.length)];
+            tries++;
+          }
+        }
+      }
+      prevId = pick.id;
+      const cardEl = createCardElement(pick, i === WIN_INDEX);
+      if (i === WIN_INDEX) cardEl.id = "winningCardEl";
+      track.appendChild(cardEl);
+    }
+
+    const vpWidth = el("viewport").getBoundingClientRect().width || 1000;
+    const vpCenter = vpWidth / 2;
+    const startX = vpCenter - (START_INDEX * STEP + CARD_W / 2);
+    // Desplazamiento aleatorio dentro de la tarjeta ganadora para efecto near-miss
+    const jitter = (Math.random() * 2 - 1) * (CARD_W * 0.36);
+    const targetX = vpCenter - (WIN_INDEX * STEP + CARD_W / 2 + jitter);
+    const distance = targetX - startX;
+
+    const duration = turboMode ? 1500 : 5700;
+    const t0 = performance.now();
+    let lastActiveIdx = Math.floor((vpCenter - startX) / STEP);
+    const needle = el("needle");
+
+    playStartWhoosh();
+
+    function frame(now) {
+      const elapsed = now - t0;
+      const progress = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - progress, turboMode ? 3.2 : 2.85);
+      const currentX = startX + distance * eased;
+
+      track.style.transform = `translate3d(${currentX}px, 0, 0)`;
+
+      const trackXAtCenter = vpCenter - currentX;
+      const activeIdx = Math.floor(trackXAtCenter / STEP);
+      if (activeIdx !== lastActiveIdx && activeIdx >= 0) {
+        lastActiveIdx = activeIdx;
+        playTick(progress);
+        needle.classList.add("tick-flash");
+        setTimeout(() => needle.classList.remove("tick-flash"), 55);
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        onSpinComplete(winner);
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function onSpinComplete(winner) {
+    const cardEl = el("winningCardEl");
+    if (cardEl) cardEl.classList.add("winner-locked");
+
+    playReveal();
+    const rect = el("viewport").getBoundingClientRect();
+    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+    const stage = el("mainStage");
+    stage.classList.remove("shake");
+    void stage.offsetWidth;
+    stage.classList.add("shake");
+
+    el("tickerStatus").textContent = `¡Te tocó: ${winner.name}!`;
+
+    setTimeout(() => {
+      openSpotlight(winner);
+      isSpinning = false;
+      el("btnSpin").disabled = false;
+      el("btnClassify").disabled = false;
+    }, turboMode ? 280 : 620);
+  }
+
+  function openSpotlight(game) {
+    const media = el("heroMedia");
+    media.innerHTML = "";
+    const url = coverUrl(game.id);
+
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = game.name;
+    img.onerror = () => {
+      img.remove();
+      media.innerHTML = createFallbackMarkup(game);
+      el("spotBg").style.backgroundImage = getFallbackGradient(game.name);
+    };
+    media.appendChild(img);
+
+    el("spotBg").style.backgroundImage = `url("${url}")`;
+    el("winTitle").textContent = game.name;
+    el("winCatBadge").textContent = currentMode === "historia" ? "HISTORIA" : "SIN HISTORIA";
+    el("winSrcBadge").textContent = game.source === "steam" ? "STEAM" : "NO-STEAM";
+    el("spotlight").classList.add("show");
+  }
+
+  const heroCard = el("heroCard");
+  const heroGlare = el("heroGlare");
+  heroCard.addEventListener("mousemove", (e) => {
+    const r = heroCard.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    const rx = (0.5 - y) * 18;
+    const ry = (x - 0.5) * 18;
+    heroCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
+    heroGlare.style.opacity = "1";
+    heroGlare.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(255,255,255,0.42), transparent 58%)`;
+  });
+  heroCard.addEventListener("mouseleave", () => {
+    heroCard.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+    heroGlare.style.opacity = "0";
+  });
+
+  function renderGamesList() {
+    const container = el("gamesList");
+    const q = el("searchInput").value.trim().toLowerCase();
+    const filtered = gamesInCategory(currentFilter).filter((g) => g.name.toLowerCase().includes(q));
+
+    if (!filtered.length) {
+      container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:38px 10px;">No hay juegos en esta vista.</div>`;
+      return;
+    }
+
+    container.innerHTML = "";
+    for (const g of filtered) {
+      const row = document.createElement("div");
+      row.className = "game-row";
+      const currentCat = categories[g.id] || "";
+
+      const thumb = document.createElement("div");
+      thumb.className = "thumb";
+      const tImg = document.createElement("img");
+      tImg.src = coverUrl(g.id);
+      tImg.loading = "lazy";
+      tImg.onerror = () => {
+        tImg.remove();
+        thumb.textContent = buildInitials(g.name);
+      };
+      thumb.appendChild(tImg);
+
+      const meta = document.createElement("div");
+      meta.className = "game-meta";
+      meta.innerHTML = `<div class="name">${escapeHtml(g.name)}</div><div class="src">${g.source === "steam" ? "Steam" : "No-Steam"}</div>`;
+
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+
+      const buttons = [
+        ["historia", "Historia"],
+        ["sin_historia", "Sin historia"],
+        ["ignorar", "Ignorar"],
+      ];
+      for (const [val, label] of buttons) {
+        const b = document.createElement("button");
+        b.className = `tag-btn ${val}` + (currentCat === val ? " selected" : "");
+        b.textContent = label;
+        b.onclick = async () => {
+          const next = currentCat === val ? "none" : val;
+          const res = await window.pywebview.api.set_category(g.id, next);
+          if (res && res.ok) {
+            categories = res.categories;
+            renderGamesList();
+            updateCountsAndIdle();
+          }
+        };
+        actions.appendChild(b);
+      }
+
+      row.appendChild(thumb);
+      row.appendChild(meta);
+      row.appendChild(actions);
+      container.appendChild(row);
+    }
+  }
+
+  function switchMode(mode) {
+    if (isSpinning) return;
+    currentMode = mode;
+    document.body.setAttribute("data-mode", mode);
+    el("tabHistoria").classList.toggle("active", mode === "historia");
+    el("tabSinHistoria").classList.toggle("active", mode === "sin_historia");
+    el("tickerStatus").textContent = mode === "historia"
+      ? "Modo Historia activo — dale a girar"
+      : "Modo Sin Historia activo — dale a girar";
+    updateCountsAndIdle();
+  }
+
+  el("tabHistoria").onclick = () => switchMode("historia");
+  el("tabSinHistoria").onclick = () => switchMode("sin_historia");
+  el("btnSpin").onclick = spin;
+
+  el("btnTurbo").onclick = () => {
+    turboMode = !turboMode;
+    el("btnTurbo").classList.toggle("active", turboMode);
+  };
+
+  el("btnMute").onclick = () => {
+    muted = !muted;
+    el("btnMute").textContent = muted ? "🔇" : "🔊";
+  };
+
+  el("btnRefresh").onclick = async () => {
+    if (isSpinning) return;
+    el("tickerStatus").textContent = "Reescaneando Steam...";
+    const data = await window.pywebview.api.refresh();
+    cacheVer++;
+    applyData(data);
+    el("tickerStatus").textContent = `Listo: ${games.length} juegos detectados`;
+  };
+
+  const openModal = () => {
+    if (isSpinning) return;
+    el("classifyModal").classList.add("show");
+    renderGamesList();
+  };
+  el("btnClassify").onclick = openModal;
+  el("emptyOpenClassify").onclick = openModal;
+  el("btnCloseModal").onclick = () => el("classifyModal").classList.remove("show");
+  el("classifyModal").addEventListener("click", (e) => {
+    if (e.target === el("classifyModal")) el("classifyModal").classList.remove("show");
+  });
+
+  el("filterTabs").querySelectorAll(".ftab").forEach((btn) => {
+    btn.onclick = () => {
+      el("filterTabs").querySelectorAll(".ftab").forEach((x) => x.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderGamesList();
+    };
+  });
+  el("searchInput").addEventListener("input", renderGamesList);
+  el("btnOpenCovers").onclick = () => window.pywebview.api.open_covers_folder();
+
+  el("btnCloseSpot").onclick = () => el("spotlight").classList.remove("show");
+  el("btnSpinAgain").onclick = () => {
+    el("spotlight").classList.remove("show");
+    setTimeout(spin, 140);
+  };
+  el("btnPlayNow").onclick = async () => {
+    if (!lastWinner) return;
+    const closeAfter = el("chkCloseAfter").checked;
+    const res = await window.pywebview.api.launch_game(lastWinner.id, closeAfter);
+    if (!res.ok) {
+      el("tickerStatus").textContent = `Error al lanzar: ${res.error}`;
+    } else {
+      el("spotlight").classList.remove("show");
+      el("tickerStatus").textContent = `Lanzando ${lastWinner.name}...`;
+    }
+  };
+
+  // Atajos de teclado: Espacio para girar, Escape para cerrar ventanas
+  window.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea") {
+      if (e.key === "Escape") el("classifyModal").classList.remove("show");
+      return;
+    }
+    if (e.key === "Escape") {
+      el("classifyModal").classList.remove("show");
+      el("spotlight").classList.remove("show");
+      return;
+    }
+    if (e.code === "Space" && !isSpinning) {
+      const modalOpen = el("classifyModal").classList.contains("show");
+      const spotOpen = el("spotlight").classList.contains("show");
+      if (!modalOpen && !spotOpen && !el("btnSpin").disabled) {
+        e.preventDefault();
+        spin();
+      }
+    }
+  });
+
+  function applyData(data) {
+    games = data.games || [];
+    categories = data.categories || {};
+    steamFound = Boolean(data.steam_found);
+    el("steamPathLabel").textContent = steamFound
+      ? `${games.length} juegos en ${data.steam_path}`
+      : "No se encontró Steam instalado";
+    updateCountsAndIdle();
+    if (el("classifyModal").classList.contains("show")) renderGamesList();
+  }
+
+  let initialized = false;
+  async function initApp() {
+    if (initialized || !window.pywebview || !window.pywebview.api) return;
+    initialized = true;
+    const data = await window.pywebview.api.get_data();
+    applyData(data);
+  }
+
+  window.addEventListener("pywebviewready", initApp);
+  if (window.pywebview && window.pywebview.api) initApp();
+</script>
+</body>
+</html>

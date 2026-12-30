@@ -1,0 +1,9 @@
+Coloca aquí carátulas personalizadas (.png, .jpg, .jpeg o .webp) para juegos sin portada
+(por ejemplo, juegos agregados que no son de Steam).
+
+Nombre válido del archivo:
+  - El nombre exacto del juego en minúsculas (reemplazando < > : " / \ | ? * por _)
+    Ejemplo: hatsune miku_ project diva mega mix+.png
+  - O su AppID (ej. 123456.jpg o 3214567890.png)
+
+Después presiona el botón ↻ arriba a la derecha dentro del lanzador para recargar.
