@@ -2,6 +2,7 @@
 
 <img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/e830d760-3f5b-4fa0-ac3e-3255223685c2" />
 <img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/1d37ba2c-39b6-45d3-a1a0-a7d414816318" />
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/c405dce5-55f9-4ace-bf5c-d9ea96916b3c" />
 
 
 Lanzador aleatorio estilo apertura de caja para **Steam** y juegos **No-Steam** agregados a Steam, separado en dos categorías (**Historia** y **Sin historia**).
